@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+state/
+logs/
+leads/
+queue/*.json
+!queue/example.json
+ref/
+__pycache__/
+*.pyc
+SUBMIT.md
+RULES.md

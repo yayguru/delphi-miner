@@ -1,0 +1,211 @@
+[
+ {
+  "address": "0x55b0fabfcdf6125415854cc193ecd8cdc75bc382",
+  "question": "Will Vox win \u226560 of 350 Congress seats in Spain's Nov 29, 2026 general election, per Interior Ministry provisional results?",
+  "delphiUrl": "https://delphi.fyi/market/e11f656b-3ba0-4e84-aef4-8611397c6434",
+  "category": "local_language",
+  "marketTier": "A",
+  "wave": 1,
+  "status": "open",
+  "odds": {
+   "yes": 0.482591,
+   "no": 0.517409
+  },
+  "closesAt": "2026-11-29T06:00:00.000Z",
+  "evidenceCutoffAt": "2026-11-28T06:00:00.000Z",
+  "pots": {
+   "judgement": "20000000",
+   "settlement": "30000000"
+  },
+  "resolutionCriteria": "Resolution criteria:\n- \"Yes, \u226560 seats\": Wins if Vox is credited with 60 or more seats in the Congress of Deputies in the Spanish Interior Ministry's provisional results for the November 29, 2026 general election, published strictly after 2026-11-24T09:17:34.169Z and at or before 2026-11-30T01:00:00.000Z.\n- \"No, <60 seats\": Wins if Vox is credited with fewer than 60 seats in the Congress of Deputies in the Spanish Interior Ministry's provisional results for the November 29, 2026 general election, published strictly after 2026-11-24T09:17:34.169Z and at or before 2026-11-30T01:00:00.000Z.\n\nClarifications:\n- The seat count used is the Vox total shown in the Interior Ministry's provisional count (escrutinio provisional) at the time of settlement, not the later official count (escrutinio general) published by the Central Electoral Board.\n- If the Ministry's provisional results have not been published, or Vox's seat total is not yet reported, by 2026-11-30T01:00:00.000Z, neither outcome's condition is met within the settlement window.\n\nCorrected Nov 26, 2026: the end of the settlement window was moved from 2026-11-29T14:00:00.000Z to 2026-11-30T01:00:00.000Z so that it covers the time the official result is published. The on-chain metadata keeps the original text.",
+  "dataSources": [
+   "https://infoelectoral.interior.gob.es/en/inicio",
+   "https://www.reuters.com",
+   "https://apnews.com"
+  ],
+  "settled": null,
+  "categoryLabel": "Local-language sources"
+ },
+ {
+  "address": "0x48c2f4d761be00f8d9342a7de34d54673c506631",
+  "question": "Will TurkStat report Turkey's annual CPI inflation for November 2026 at 30.00% or higher on Dec 3, 2026?",
+  "delphiUrl": "https://delphi.fyi/market/19257fb7-bb6b-4429-8026-ac62721d2fbc",
+  "category": "official_statistics",
+  "marketTier": "A",
+  "wave": 1,
+  "status": "open",
+  "odds": {
+   "yes": 0.674138,
+   "no": 0.325862
+  },
+  "closesAt": "2026-12-03T05:00:00.000Z",
+  "evidenceCutoffAt": "2026-12-02T05:00:00.000Z",
+  "pots": {
+   "judgement": "20000000",
+   "settlement": "30000000"
+  },
+  "resolutionCriteria": "Resolution criteria:\n- \"Yes, 30.00% or higher\": Wins if TurkStat's official November 2026 annual CPI inflation figure, published strictly after 2026-11-24T09:08:08.483Z and at or before 2026-12-03T13:00:00.000Z, is 30.00% or higher.\n- \"No, below 30.00%\": Wins if TurkStat's official November 2026 annual CPI inflation figure, published strictly after 2026-11-24T09:08:08.483Z and at or before 2026-12-03T13:00:00.000Z, is strictly below 30.00%.\n\nClarifications:\n- The figure used is TurkStat's official year-over-year (annual) CPI change for November 2026, as released in TurkStat's Consumer Price Index press release on or around December 3, 2026.",
+  "dataSources": [
+   "https://veriportali.tuik.gov.tr/en/",
+   "https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/Main+Menu/Statistics/Inflation+Data/Consumer+Prices"
+  ],
+  "settled": null,
+  "categoryLabel": "Official statistics"
+ },
+ {
+  "address": "0x1caa8ede6a19d50c0984e0b6101ee1cf1be7035d",
+  "question": "Will the Rhine water level at Kaub (WSV Pegelonline, W) be above 115 cm at 12:00 UTC on Dec 3, 2026?",
+  "delphiUrl": "https://delphi.fyi/market/343ffcc3-98e7-43d3-b872-3bf4e40ab379",
+  "category": "weather_energy_crops",
+  "marketTier": "A",
+  "wave": 2,
+  "status": "open",
+  "odds": {
+   "yes": 0.569201,
+   "no": 0.430799
+  },
+  "closesAt": "2026-12-03T08:00:00.000Z",
+  "evidenceCutoffAt": "2026-12-02T12:00:00.000Z",
+  "pots": {
+   "judgement": "20000000",
+   "settlement": "30000000"
+  },
+  "resolutionCriteria": "Resolution criteria:\n- \"Above 115 cm\": Wins if the WSV PEGELONLINE water level reading (parameter W) for the Rhine gauge at Kaub (station number 25700100, UUID 1d26e504-7f9e-480a-b52c-5932be6549ab) strictly after 2026-11-27T16:03:55Z and at or before 2026-12-03T16:00:00Z records a value strictly greater than 115 cm at 12:00 UTC on 2026-12-03.\n- \"At or below 115 cm\": Wins if the WSV PEGELONLINE water level reading (parameter W) for the Rhine gauge at Kaub (station number 25700100, UUID 1d26e504-7f9e-480a-b52c-5932be6549ab) strictly after 2026-11-27T16:03:55Z and at or before 2026-12-03T16:00:00Z records a value of 115 cm or less at 12:00 UTC on 2026-12-03.\n\nClarifications:\n- The measurement used is the official raw water-level value (W, in cm) published by PEGELONLINE for the Kaub gauge at exactly 12:00 UTC on 2026-12-03; if that exact timestamp is unavailable, the closest available reading within \u00b115 minutes of 12:00 UTC on that date is used.",
+  "dataSources": [
+   "https://pegelonline.wsv.de/gast/pegelinformationen?gewaesser=RHEIN&pegel=KAUB",
+   "https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/measurements.json"
+  ],
+  "settled": null,
+  "categoryLabel": "Weather, energy and crops"
+ },
+ {
+  "address": "0xda5d046f5bac4bbfa5abe32bc52787725548d4ee",
+  "question": "Will any IESG member record a DISCUSS on draft-ietf-mpls-mna-ioam in the IETF Datatracker by 2026-12-03 23:59 UTC?",
+  "delphiUrl": "https://delphi.fyi/market/95e72375-8fc1-4f02-af8a-d0172cd5f176",
+  "category": "releases_standards",
+  "marketTier": "B",
+  "wave": 1,
+  "status": "open",
+  "odds": {
+   "yes": 0.305014,
+   "no": 0.694986
+  },
+  "closesAt": "2026-12-03T12:00:00.000Z",
+  "evidenceCutoffAt": "2026-12-02T12:00:00.000Z",
+  "pots": {
+   "judgement": "20000000",
+   "settlement": "30000000"
+  },
+  "resolutionCriteria": "Resolution criteria:\n- \"Yes\": Wins if at least one IESG member records a DISCUSS ballot position on draft-ietf-mpls-mna-ioam in the IETF Datatracker strictly after 2026-11-24T09:08:32.526Z and at or before 2026-12-03T20:00:00Z.\n- \"No\": Wins if no IESG member records a DISCUSS ballot position on draft-ietf-mpls-mna-ioam in the IETF Datatracker strictly after 2026-11-24T09:08:32.526Z and at or before 2026-12-03T20:00:00Z.\n\nClarifications:\n- A \"DISCUSS\" position is the formal IESG ballot position type labelled \"Discuss\" as displayed on the document's ballot page in the IETF Datatracker; a Discuss comment posted without a formal Discuss position does not qualify.",
+  "dataSources": [
+   "https://datatracker.ietf.org/doc/draft-ietf-mpls-mna-ioam/"
+  ],
+  "settled": null,
+  "categoryLabel": "Releases and standards"
+ },
+ {
+  "address": "0xf640443d15af94932e1a7294c15312f0ad9e1136",
+  "question": "Will Go 1.27.5 be listed with a release date at go.dev/doc/devel/release by 2026-12-08 23:59 UTC?",
+  "delphiUrl": "https://delphi.fyi/market/27642cc2-8682-46c8-b078-2ff1bebf983e",
+  "category": "releases_standards",
+  "marketTier": "B",
+  "wave": 1,
+  "status": "open",
+  "odds": {
+   "yes": 0.612991,
+   "no": 0.387009
+  },
+  "closesAt": "2026-12-08T23:59:00.000Z",
+  "evidenceCutoffAt": "2026-12-07T23:59:00.000Z",
+  "pots": {
+   "judgement": "20000000",
+   "settlement": "30000000"
+  },
+  "resolutionCriteria": "Resolution criteria:\n- \"Yes\": Wins if an entry for Go 1.27.5 with an associated release date appears on the Go Release History page at https://go.dev/doc/devel/release strictly after 2026-11-24T09:11:43.779Z and the listing is present as of 2026-12-08T23:59:00.000Z UTC.\n- \"No\": Wins if no such entry for Go 1.27.5 with an associated release date appears on the Go Release History page at https://go.dev/doc/devel/release as of 2026-12-08T23:59:00.000Z UTC.",
+  "dataSources": [
+   "https://go.dev/doc/devel/release"
+  ],
+  "settled": null,
+  "categoryLabel": "Releases and standards"
+ },
+ {
+  "address": "0x7a17b76f7f1cda20e8bc5a88166c4732e6db39f5",
+  "question": "Will English Wikipedia siteinfo API show \u22657,275,500 articles at 12:00 UTC on Dec 10, 2026?",
+  "delphiUrl": "https://delphi.fyi/market/895eec8d-4442-45c5-bec6-72b94a5eef89",
+  "category": "niche_communities",
+  "marketTier": "B",
+  "wave": 1,
+  "status": "open",
+  "odds": {
+   "yes": 0.618848,
+   "no": 0.381152
+  },
+  "closesAt": "2026-12-10T11:00:00.000Z",
+  "evidenceCutoffAt": "2026-12-09T11:00:00.000Z",
+  "pots": {
+   "judgement": "20000000",
+   "settlement": "30000000"
+  },
+  "resolutionCriteria": "Resolution criteria:\n- \"Yes, \u22657,275,500 articles\": Wins if the `articles` field returned by the English Wikipedia siteinfo API (`https://en.wikipedia.org/w/api.php?action=query&meta=siteinfo&siprop=statistics&format=json`) is greater than or equal to 7,275,500 when queried at 2026-12-10T12:00:00Z, provided that query time falls strictly after 2026-11-24T09:56:34Z and at or before 2026-12-10T19:00:00Z.\n- \"No, fewer than 7,275,500\": Wins if the `articles` field returned by the same API is less than 7,275,500 when queried at 2026-12-10T12:00:00Z, provided that query time falls strictly after 2026-11-24T09:56:34Z and at or before 2026-12-10T19:00:00Z.\n\nClarifications:\n- The article count is the value of `query.statistics.articles` in the JSON response from `https://en.wikipedia.org/w/api.php?action=query&meta=siteinfo&siprop=statistics&format=json`; this counts only content pages in the main namespace that contain at least one internal wikilink and are not redirects, as defined by MediaWiki's article-count methodology.",
+  "dataSources": [
+   "https://en.wikipedia.org/w/api.php?action=query&meta=siteinfo&siprop=statistics&format=json",
+   "https://www.mediawiki.org/wiki/API:Siteinfo",
+   "https://en.wikipedia.org/wiki/Special:Statistics"
+  ],
+  "settled": null,
+  "categoryLabel": "Niche communities"
+ },
+ {
+  "address": "0x921e39354e4bfc18251ad1b1c80eec1a3940ab82",
+  "question": "Will oven-sh/bun publish a GitHub release tagged bun-v1.4.6 or later between Nov 28 and Dec 11, 2026 (UTC)?",
+  "delphiUrl": "https://delphi.fyi/market/7d3aa76e-de21-4890-999a-c721acf4a7da",
+  "category": "releases_standards",
+  "marketTier": "B",
+  "wave": 1,
+  "status": "open",
+  "odds": {
+   "yes": 0.540478,
+   "no": 0.459522
+  },
+  "closesAt": "2026-12-11T00:00:00.000Z",
+  "evidenceCutoffAt": "2026-12-10T00:00:00.000Z",
+  "pots": {
+   "judgement": "20000000",
+   "settlement": "30000000"
+  },
+  "resolutionCriteria": "Resolution criteria:\n- \"Yes\": Wins if the oven-sh/bun GitHub repository publishes at least one release with a tag that is exactly \"bun-v1.4.6\" or follows a later semantic version (e.g., bun-v1.4.7, bun-v1.5.0, bun-v2.0.0, etc.) strictly after 2026-11-28T00:00:00Z and at or before 2026-12-11T00:00:00Z.\n- \"No\": Wins if no such release tag meeting the above condition exists in the oven-sh/bun GitHub repository strictly after 2026-11-28T00:00:00Z and at or before 2026-12-11T00:00:00Z.\n\nClarifications:\n- A qualifying tag is any tag of the form \"bun-vX.Y.Z\" where the version X.Y.Z is semantically greater than or equal to 1.4.6 (i.e., bun-v1.4.6 itself, or any higher patch, minor, or major version).\n- The release's publication timestamp on GitHub (the \"published_at\" field) must fall strictly after 2026-11-28T00:00:00Z and at or before 2026-12-11T00:00:00Z to count.",
+  "dataSources": [
+   "https://github.com/oven-sh/bun/releases",
+   "https://api.github.com/repos/oven-sh/bun/releases"
+  ],
+  "settled": null,
+  "categoryLabel": "Releases and standards"
+ },
+ {
+  "address": "0x3c8a98eb4ebca3156af93bf85c76bb3ac13ab4b0",
+  "question": "Will nodejs.org/dist/index.json list Node.js v26.14.0 or later with a release date on or before Dec 11, 2026?",
+  "delphiUrl": "https://delphi.fyi/market/78d72388-bae0-45f1-b394-6e72e1467e0a",
+  "category": "releases_standards",
+  "marketTier": "B",
+  "wave": 1,
+  "status": "open",
+  "odds": {
+   "yes": 0.767552,
+   "no": 0.232448
+  },
+  "closesAt": "2026-12-11T23:59:59.000Z",
+  "evidenceCutoffAt": "2026-12-10T23:59:59.000Z",
+  "pots": {
+   "judgement": "20000000",
+   "settlement": "30000000"
+  },
+  "resolutionCriteria": "Resolution criteria:\n- \"Yes\": Wins if `https://nodejs.org/dist/index.json` contains an entry whose version field is \"v26.14.0\" or any higher v26.x.x (or any later major) release, and whose date field is on or before \"2026-12-11\", with that entry first appearing in the feed strictly after 2026-11-24T09:13:13.143Z and confirmed present at or before 2026-12-12T07:59:59.000Z.\n- \"No\": Wins if, at 2026-12-12T07:59:59.000Z, `https://nodejs.org/dist/index.json` contains no entry satisfying the conditions above.\n\nClarifications:\n- The window for a qualifying release is strictly after 2026-11-24T09:13:13.143Z (windowStart) and at or before 2026-12-12T07:59:59.000Z (settlementStartsAt). A release whose date field is on or before 2026-12-11 but whose entry does not appear in the feed by 2026-12-12T07:59:59.000Z does not satisfy \"Yes\".\n- Version comparison follows semantic versioning: v26.14.0 is the minimum qualifying version; any v26 patch or minor release \u2265 v26.14.0, or any Node.js major version > 26, also qualifies.",
+  "dataSources": [
+   "https://nodejs.org/dist/index.json",
+   "https://nodejs.org/en/download/releases",
+   "https://github.com/nodejs/node/releases"
+  ],
+  "settled": null,
+  "categoryLabel": "Releases and standards"
+ }
+]

@@ -1,0 +1,30 @@
+== delphi-miner cycle 2026-11-27 22:06Z mode=DRY-RUN
+markets: 56 listed, 56 eligible
+WOULD SUBMIT q=1.00 dir=no items=2 market=0x1caa8ede6a19d50c0984e0b6101ee1cf1be7035d cutoff=12-02 12:00Z odds_yes=0.57
+  Q: Will the Rhine water level at Kaub (WSV Pegelonline, W) be above 115 cm at 12:00 UTC on Dec 3, 2026?
+  | PEGELONLINE (WSV) official W series for this gauge, read 2026-11-27T22:06Z: latest 187 cm at 2026-11-27T22:00Z; 218 cm 24 h earlier and 228 cm 72 h earlier, so the level is changing -31 cm/day (last 24 h) vs -14 cm/day (72 h average). 15-day minimum: 56 cm.
+  | The market resolves on the reading at 2026-12-03T12:00Z, 5.6 days after the latest value, against a threshold of 115 cm.
+  | Calculation: linear projection = 187 + (-31 cm/day x 5.6 d) = 14 cm (floored at the 15-day minimum: 56 cm). Exponential recession toward the 15-day minimum, fitted on the last 24 h (excess above 56 cm keeps 0.81 per day) = 96 cm. Projected range at resolution: 56-96 cm vs threshold 115 cm, assuming no new rainfall wave. Source: the official PEGELONLINE record named in the resolution criteria (linked JSON: last 3 days, 15-minute steps, oldest first; the 15-day figures come from the same endpoint with start=P15D).
+  link: https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/measurements.json?start=P3D
+WOULD SUBMIT q=1.00 dir=yes items=3 market=0x7a17b76f7f1cda20e8bc5a88166c4732e6db39f5 cutoff=12-09 11:00Z odds_yes=0.62
+  Q: Will English Wikipedia siteinfo API show ≥7,275,500 articles at 12:00 UTC on Dec 10, 2026?
+  | English Wikipedia siteinfo API (query.statistics.articles), read 2026-11-27T22:06Z: 7,270,188 articles. The market resolves on the same field at 2026-12-10T12:00Z against 7,275,500.
+  | Gap: 5,312 articles in 12.58 days = 422 net new articles/day required.
+  | Observed: archived Special:Statistics of 2026-10-31 11:32 UTC showed 7,257,423 content pages, so net growth over 27.4 days was 465/day.
+  | Calculation: projection at resolution = 7,270,188 + 465/day x 12.58 d = 7,276,040, 540 above the threshold. Required rate is 91% of the observed rate.
+  link: https://en.wikipedia.org/w/api.php?action=query&meta=siteinfo&siprop=statistics&format=json
+  link: https://web.archive.org/web/20261031113214/https://en.wikipedia.org/wiki/Special:Statistics
+HOLD [go-release] Will Go 1.27.5 be listed with a release date at go.dev/doc/devel/release by 2026-12-08 23:
+     reason: no clear direction from the data (not worth a slot)
+HOLD [ietf] Will any IESG member record a DISCUSS on draft-ietf-mpls-mna-ioam in the IETF Datatracker 
+     reason: no clear direction from the data (not worth a slot)
+WOULD SUBMIT q=1.00 dir=yes items=3 market=0x3c8a98eb4ebca3156af93bf85c76bb3ac13ab4b0 cutoff=12-10 23:59Z odds_yes=0.77
+  Q: Will nodejs.org/dist/index.json list Node.js v26.14.0 or later with a release date on or before Dec 11, 2026?
+  | nodejs.org/dist/index.json read 2026-11-27T22:06Z: newest v26 entry is v26.13.1 dated 2026-11-10; the target 26.14.0 is not listed yet. The market resolves Yes if v26.14.0 or later is listed with a date on or before 2026-12-11.
+  | Calculation from the same feed: first-release dates of the last 8 v26 minor lines were 2026-08-03, 2026-08-05, 2026-08-25, 2026-09-16, 2026-09-21, 2026-10-07, 2026-10-14, 2026-10-28; median gap = 14.0 days, max gap = 22.0 days. The last minor (2026-10-28) is 30.9 days old and 14.1 days remain to the deadline, i.e. 45.0 days total vs the 14.0-day median cadence.
+  | Release proposal PR '2026-11-30, Version 26.14.0 'Lithium' (LTS)' (open, opened 2026-11-20): https://github.com/nodejs/node/pull/67664. 
+  link: https://nodejs.org/dist/index.json
+  link: https://github.com/nodejs/node/pull/67664
+HOLD [github-releases] Will oven-sh/bun publish a GitHub release tagged bun-v1.4.6 or later between Nov 28 and De
+     reason: no clear direction from the data (not worth a slot)
+report: {'submitted': 0, 'judged': 0, 'judged_markets': 0, 'qualified': False, 'judgement_usdc': 0.0, 'held_usdc': 0.0, 'paid_usdc': 0.0, 'settlement_up_to_usdc': 0.0, 'verdicts': {}, 'pending': 0}

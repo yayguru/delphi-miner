@@ -1,0 +1,12 @@
+{
+  "market_address": "0x0000000000000000000000000000000000000000",
+  "claim": "One-line fact used for dedup, e.g. 'Destatis state CPI NRW Nov 2026 = 2.9% yoy (published 2026-11-30 09:00)'",
+  "note": "THE FACT with number and date. THE SOURCE: who published it and when (linked). WHY IT MATTERS: which part of the resolution criteria it bears on and in which direction. THE WORKING: inputs, formula, result.",
+  "links": ["https://www.example-official-source.gov/original-record"],
+  "direction": "yes",
+  "fact_key": "publisher:series:period:value",
+  "adapter": "manual",
+  "observed_at": "2026-11-30T09:05Z",
+  "primary_domains": ["example-official-source.gov"],
+  "files": []
+}
