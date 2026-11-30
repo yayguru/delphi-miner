@@ -47,5 +47,6 @@ class IetfAdapter(Adapter):
             note=note, links=[page], direction=direction,
             fact_key=f"ietf:{doc}:{len(latest)}:{discuss}", adapter=self.name,
             observed_at=iso(self.now), primary_domains=["datatracker.ietf.org"],
-            meta={"tally": tally, "telechat": tdate},
+            meta={"tally": tally, "telechat": tdate, "state_key": f"ietf:{doc}:{tally_s}",
+                  "state_changed_at": None if last == "-" else last},
         )]

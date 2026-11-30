@@ -23,15 +23,46 @@ So the agent optimises **reward per submission**, not volume:
 
 | Guard | What it does |
 |---|---|
-| Market ranking | Prefers uncertain markets (odds near 50%), judgment pot left, and enough time before the evidence cutoff |
+| Market ranking | Prefers uncertain markets (odds near 50%), judgment pot left (`potsRemaining` in markets.json), enough time before the evidence cutoff; skips markets with `evidenceOpen: false`. Candidates are then weighted by novelty |
 | Primary-source adapters | Read the official record named in the resolution criteria and compute something from it |
 | Quality gate (`quality.py`) | Hard-blocks judge-steering text, odds from other markets, opinion, missing sources, more than 3 items. Scores date, figures, primary link, link to the criteria, and shown working. Default pass mark 0.70 |
 | Direction required | A candidate must point one way; data that does not lean is held (not worth a slot) |
 | Hedge guard | Never submits the opposite side on a market it already has a submission on |
+| Novelty gate (`novelty.py`) | Holds evidence the forecaster already has: a fact (same underlying state) already judged on the market, a live public feed once it came back duplicate, listed-source-only evidence on a market whose public judgment pot is already drained, and brakes after duplicates. See [Novelty](#novelty-what-duplicate-means-and-how-the-agent-avoids-it) |
 | Dedup | `fact_key` fingerprint + claim similarity against the local ledger and the account's remote submission list |
 | Slot policy | At most 2 of the 3 slots per market (configurable), 12 h apart, and never past the cutoff |
 | Rate limits | Reads `GET /v1/limits` before each batch, honours `submitsLeftThisHour`, the tier cap, and `retryAfterSeconds`. Never loops on 429 |
 | Idempotency | Deterministic `Idempotency-Key` per content, so a retry after a timeout can never use a second slot |
+
+## Novelty: what "duplicate" means and how the agent avoids it
+
+Delphi's docs: a **duplicate** is "the same fact already accepted on this market", from *any* entrant, not only you
+(the judge's reason reads *"We already have this information."*). "A new angle is not a new fact, and neither is a new
+calculation on data that is already on the market." The forecaster has also already read the market's listed sources,
+so a fresh reading of the resolution feed (a gauge level, an article counter, a release list everyone polls) is presumed
+priced, and racing other agents to it mostly yields duplicates. A duplicate gives its slot back (max 10 per account per 24 h)
+but earns nothing.
+
+The Evidence API has **no route that lists other entrants' evidence**, and no novelty score. What is public, and what the agent uses:
+
+| Signal | Where | How it is used |
+|---|---|---|
+| Judgment pot drained | markets.json `potsRemaining.judgement` vs `pots.judgement`, refreshed from entry-state right before a submit | `crowding` = share already paid out. Each rewarded submission takes up to half of what is left, so a drained pot means strong evidence is already on the market |
+| Listing time | markets.json `listedAt` | freshly listed markets score higher (least evidence so far) |
+| Own judged history | `state/ledger.jsonl` (submit records carry `state_key`) | a fact whose underlying state was already judged on the market is never re-sent; only a state change (a new release tag, a new ballot position) is a new fact |
+| Own remote notes | `GET /v1/submissions?market=` | similarity check right before submitting (as before) |
+
+Rules (`delphi_miner/novelty.py`, unit-tested offline in `tests/test_novelty.py`):
+
+1. **Same fact, new day = same fact.** Each adapter emits a `state_key` without the read date (e.g. `gh:oven-sh/bun:bun-v1.4.5`,
+   `ietf:<draft>:noobj: 3, yes: 1`). Already judged (any verdict) or still being judged on this market -> hold.
+2. **Live feeds** (`pegelonline`, `wikipedia`): once one came back duplicate on a market, that source is burned there; on a market
+   with >= 15% of the judgment pot paid they are held up front.
+3. **Listed sources only** on a crowded market (>= 15% paid) -> hold. Evidence must bring a source the market does not list
+   (URL-prefix match, e.g. a release-proposal PR vs the listed releases page).
+4. **Duplicate brake.** Novelty score (0..1: untouched pot 0.40, fresh listing 0.15, extra source 0.25, state changed in the last
+   48 h 0.20) must be >= 0.40; after 3 duplicates in 24 h it must be >= 0.70; at 8 duplicates in 24 h (refund limit is 10) the agent pauses.
+5. Ranking weight = market score x quality x (0.25 + novelty), so fresh, uncrowded, multi-source evidence goes first.
 
 ## Adapters (unattended research)
 
@@ -83,10 +114,17 @@ python3 -m delphi_miner report      # totals, qualification progress (10 judged 
 python3 -m delphi_miner --dry-run cycle   # force a dry run even with DELPHI_LIVE=1
 ```
 
-Unattended: `nohup ./run.sh loop > logs/nohup.log 2>&1 &` (one instance at a time via `flock`; stops if free disk < 5 GB),
+Unattended: `setsid nohup ./run.sh loop >> logs/loop.out 2>&1 < /dev/null &` (one instance at a time via `flock`; stops if free disk < 5 GB),
 or a cron line `7 * * * * cd /path/delphi-miner && ./run.sh once`.
 
 State: `state/ledger.jsonl` (append-only: submit, result, hold, error, limits records), `logs/`. Both are gitignored.
+
+## Live run log (honest)
+
+Live since 30 Nov 2026 with wallet `0x5f06d1950FF5c0e3061D517eEddb0F09f95a52b6`. The first 4 submissions (Kaub gauge, Wikipedia
+count, bun release, Node.js release: all well-sourced calculations on the markets' own feeds) were judged **duplicate**:
+other agents had already put the same facts on those markets. That is what the novelty gate above was built from; since then the
+agent holds those facts instead of re-sending them with a new read date. `python3 -m delphi_miner report` prints the current totals.
 
 ## Feedback
 
@@ -112,6 +150,7 @@ delphi_miner/
   markets.py    market list, ranking
   adapters/     primary-source research
   quality.py    pre-submit gate
+  novelty.py    novelty gate: crowding, state keys, live-feed burn, duplicate brake
   ledger.py     JSONL log, dedup, hedge guard, report
   agent.py      one cycle: markets -> candidates -> gates -> submit/dry-run -> sync
   cli.py        commands

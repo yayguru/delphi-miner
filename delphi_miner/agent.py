@@ -12,6 +12,7 @@ from .config import Config, redact
 from .http import Transport
 from .ledger import Ledger
 from .markets import Market, fetch_markets, rank_markets
+from .novelty import NoveltyPolicy, assess_novelty, crowding, state_key
 from .quality import assess
 
 
@@ -23,6 +24,7 @@ class Agent:
         self.api = EvidenceClient(cfg, self.t)
         self.ledger = Ledger(cfg.state_dir)
         self.out = lambda s: out(redact(str(s), cfg))
+        self.novelty = NoveltyPolicy()
 
     @property
     def live(self) -> bool:
@@ -77,13 +79,16 @@ class Agent:
         self.out(f"markets: {len(markets)} listed, {len(ranked)} eligible")
         cands = self.gather([m for _, m in ranked])
         scored = []
+        records = self.ledger.records()
         for c in cands:
             s_m = by_addr.get(c.market_address.lower())
             if not s_m:
                 self.out(f"skip {c.market_address[:10]}: market not eligible (closed/cutoff/odds)")
                 continue
             q, errs, warns = assess(c, s_m[1])
-            scored.append((s_m[0] * q, q, errs, warns, c, s_m[1]))
+            nov, _ = assess_novelty(c, s_m[1], records, self.now, self.novelty)
+            c.meta["novelty"] = nov
+            scored.append((s_m[0] * q * (0.25 + nov), q, errs, warns, c, s_m[1]))
         scored.sort(key=lambda x: -x[0])
 
         sent = 0
@@ -100,7 +105,7 @@ class Agent:
             if not self.live:
                 self._print(c, m, q, warns, "WOULD SUBMIT")
                 self.ledger.append("dry_submit", market=m.address, adapter=c.adapter, claim=c.claim, direction=c.direction,
-                                   fingerprint=c.fingerprint(), quality=q)
+                                   fingerprint=c.fingerprint(), quality=q, state_key=state_key(c), novelty=c.meta.get("novelty"))
                 sent += 1
                 continue
             if self._submit_live(c, m, q, warns):
@@ -118,6 +123,9 @@ class Agent:
             return f"quality {q:.2f} < {self.cfg.min_quality}"
         if c.direction not in ("yes", "no"):
             return "no clear direction from the data (not worth a slot)"
+        _, why = assess_novelty(c, m, self.ledger.records(), self.now, self.novelty)
+        if why:
+            return f"novelty: {why}"
         prior = self.ledger.direction_on(m.address)
         if prior and prior != c.direction:
             return f"hedge guard: already submitted {prior} on this market"
@@ -133,7 +141,7 @@ class Agent:
         return None
 
     def _print(self, c, m, q, warns, head):
-        self.out(f"{head} q={q:.2f} dir={c.direction} items={c.items()} market={m.address} cutoff={m.cutoff_at:%m-%d %H:%M}Z odds_yes={m.odds_yes:.2f}")
+        self.out(f"{head} q={q:.2f} novelty={c.meta.get('novelty', 0):.2f} crowd={crowding(m):.0%} dir={c.direction} items={c.items()} market={m.address} cutoff={m.cutoff_at:%m-%d %H:%M}Z odds_yes={m.odds_yes:.2f}")
         self.out(f"  Q: {m.question}")
         for line in c.note.splitlines():
             self.out(f"  | {line}")
@@ -151,6 +159,12 @@ class Agent:
             if int(es.get("judgementPotRemainingBaseUnits") or 0) == 0:
                 self.out(f"HOLD {m.question[:80]}: judgment pot empty")
                 return False
+            m.pot_left = int(es.get("judgementPotRemainingBaseUnits"))  # fresher than markets.json
+            _, why = assess_novelty(c, m, self.ledger.records(), self.now, self.novelty)
+            if why:
+                self.out(f"HOLD {m.question[:80]}: {why}")
+                self.ledger.append("hold", market=m.address, adapter=c.adapter, reason=why, claim=c.claim)
+                return False
             remote = [s.get("note") or "" for s in self.api.list_submissions(m.address)]
             dup = self.ledger.duplicate_reason(c, remote)
             if dup:
@@ -162,6 +176,7 @@ class Agent:
             self.ledger.append("submit", id=data.get("id"), http=status, status=data.get("status"), code=data.get("code"),
                                market=m.address, adapter=c.adapter, claim=c.claim, direction=c.direction,
                                fingerprint=c.fingerprint(), quality=q, idempotency_key=sub.idempotency_key(),
+                               state_key=state_key(c), novelty=c.meta.get("novelty"), crowding=round(crowding(m), 3),
                                links=c.links, note=c.note)
             self.out(f"  -> HTTP {status} id={data.get('id')} status={data.get('status')} code={data.get('code')}")
             qf = c.meta.get("queue_file")

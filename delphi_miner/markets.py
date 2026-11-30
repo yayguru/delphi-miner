@@ -20,6 +20,13 @@ def parse_ts(s: str | None) -> datetime | None:
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def _int_or_none(v) -> int | None:
+    try:
+        return None if v is None else int(v)
+    except (TypeError, ValueError):
+        return None
+
+
 @dataclass
 class Market:
     address: str
@@ -33,6 +40,9 @@ class Market:
     judgement_pot: int
     status: str
     url: str = ""
+    pot_left: int | None = None          # potsRemaining.judgement (public): drained pot = evidence already rewarded
+    listed_at: datetime | None = None
+    evidence_open: bool = True
 
     @classmethod
     def from_json(cls, m: dict) -> "Market":
@@ -42,6 +52,8 @@ class Market:
             cutoff_at=parse_ts(m.get("evidenceCutoffAt")), criteria=m.get("resolutionCriteria", ""),
             data_sources=list(m.get("dataSources") or []), judgement_pot=int((m.get("pots") or {}).get("judgement", 0) or 0),
             status=m.get("status", ""), url=m.get("delphiUrl", ""),
+            pot_left=_int_or_none((m.get("potsRemaining") or {}).get("judgement")), listed_at=parse_ts(m.get("listedAt")),
+            evidence_open=m.get("evidenceOpen", True) is not False,
         )
 
     def hours_to_cutoff(self, now: datetime) -> float:
@@ -56,7 +68,7 @@ def fetch_markets(t: Transport, url: str) -> list[Market]:
 
 def score_market(m: Market, now: datetime, odds_band=(0.12, 0.88), min_hours=1.0, pot_left: int | None = None) -> float:
     """0..1. Uncertain markets with time left and judgment pot left score highest."""
-    if m.status != "open":
+    if m.status != "open" or not m.evidence_open:
         return 0.0
     h = m.hours_to_cutoff(now)
     if h < min_hours:
@@ -65,7 +77,11 @@ def score_market(m: Market, now: datetime, odds_band=(0.12, 0.88), min_hours=1.0
     if not (odds_band[0] <= p <= odds_band[1]):
         return 0.0
     uncertainty = 1 - abs(p - 0.5) * 2              # 1 at 50%, 0 at 0/100%
-    pot = (pot_left if pot_left is not None else m.judgement_pot) / max(m.judgement_pot, 1)
+    if pot_left is None:
+        pot_left = m.pot_left if m.pot_left is not None else m.judgement_pot
+    if m.status != "open" or pot_left <= 0:
+        return 0.0
+    pot = pot_left / max(m.judgement_pot, 1)
     # Soon-to-cut-off markets matter (evidence is freshest), but not < min_hours.
     urgency = 1.0 if h <= 72 else 0.8 if h <= 168 else 0.6
     return round(0.45 * uncertainty + 0.30 * pot + 0.15 * urgency + 0.10 * CATEGORY_WEIGHT.get(m.category, 0.8), 4)

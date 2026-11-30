@@ -93,7 +93,7 @@ class NodeAdapter(Adapter):
         days_left = (deadline - self.now).total_seconds() / 86400
         # Fresh state: an open release proposal PR in nodejs/node for the target version.
         want = ".".join(map(str, target))
-        pr_line, links = "", [NODE_INDEX]
+        pr_line, links, pr_created = "", [NODE_INDEX], None
         try:
             q = quote(f'repo:nodejs/node is:pr "{want}" in:title')
             res = self.t.get_json(f"https://api.github.com/search/issues?q={q}", self.gh_headers())
@@ -102,6 +102,7 @@ class NodeAdapter(Adapter):
                 it = items[0]
                 pr_line = f"Release proposal PR '{it['title']}' ({it['state']}, opened {it['created_at'][:10]}): {it['html_url']}. "
                 links.append(it["html_url"])
+                pr_created = it.get("created_at")
             else:
                 pr_line = f"GitHub search of nodejs/node PR titles for \"{want}\" returned no release proposal as of {iso(self.now)}. "
         except Exception:
@@ -122,7 +123,9 @@ class NodeAdapter(Adapter):
             note=note, links=links[:2], direction=direction,
             fact_key=f"node:{latest['version']}:{len(links)}:{self.now:%Y%m%d}", adapter=self.name,
             observed_at=iso(self.now), primary_domains=["nodejs.org", "github.com"],
-            meta={"median": med, "max": gmax, "days_since": days_since, "days_left": days_left},
+            meta={"median": med, "max": gmax, "days_since": days_since, "days_left": days_left,
+                  "state_key": f"node:{latest['version']}:pr={'open' if len(links) > 1 else 'none'}",
+                  "state_changed_at": (pr_created or latest["date"] + "T00:00:00Z")},
         )]
 
 
@@ -173,7 +176,8 @@ class GithubReleaseAdapter(Adapter):
             note=note, links=[f"https://github.com/{repo}/releases"], direction=direction,
             fact_key=f"gh:{repo}:{latest['tag_name']}:{self.now:%Y%m%d}", adapter=self.name,
             observed_at=iso(self.now), primary_domains=["github.com"],
-            meta={"median": med, "max": gmax, "days_since": days_since, "days_left": days_left},
+            meta={"median": med, "max": gmax, "days_since": days_since, "days_left": days_left,
+                  "state_key": f"gh:{repo}:{latest['tag_name']}", "state_changed_at": latest["published_at"]},
         )]
 
 
@@ -227,5 +231,6 @@ class GoReleaseAdapter(Adapter):
             note=note, links=links[:2], direction=direction,
             fact_key=f"go:{'.'.join(map(str, last_v))}:{self.now:%Y%m%d}", adapter=self.name,
             observed_at=iso(self.now), primary_domains=["go.dev", "github.com"],
-            meta={"median": med, "max": gmax, "days_since": days_since, "days_left": days_left},
+            meta={"median": med, "max": gmax, "days_since": days_since, "days_left": days_left,
+                  "state_key": f"go:{'.'.join(map(str, last_v))}:ms={len(links)}", "state_changed_at": f"{last_d:%Y-%m-%dT%H:%M:%SZ}"},
         )]
