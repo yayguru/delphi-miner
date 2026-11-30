@@ -74,6 +74,12 @@ Rules (`delphi_miner/novelty.py`, unit-tested offline in `tests/test_novelty.py`
 | `github-releases` | GitHub release tags (e.g. oven-sh/bun) | Release gaps, conditional base rate, commits since the last tag |
 | `go-release` | go.dev release history | Patch cadence, conditional base rate, golang/go milestone progress |
 | `ietf` | IESG ballot markets | Current ballot tally and telechat date from the Datatracker API |
+| `nfp` | BLS Employment Situation NFP thresholds | Sources outside the market's BLS pages: DOL initial/continuing claims in the CES survey reference weeks (FRED CSV), the BLS CES series via the BLS Public Data API, and the ADP report once it is out; conditional base rates vs the threshold |
+| `ipca15` | IBGE IPCA monthly-change thresholds | The month's IPCA-15 (IBGE SIDRA table 7062, released two weeks earlier) and the historical IPCA minus IPCA-15 gap distribution (SIDRA 7060/7062) |
+
+Macro adapters set a direction only when the computed base rate is at least 10 points away from the market price; otherwise
+the candidate is held. Hand-researched facts (e.g. an awards precursor base rate built from nominee lists) go through the
+queue with an attached TXT copy of the records and a link to the original.
 
 Markets no adapter covers (CPI prints, elections, sports...) go through the **queue**: drop a JSON candidate in
 `queue/` (see `queue/example.json`), and the next cycle checks it with the same gates and submits it. This is how
