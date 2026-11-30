@@ -115,14 +115,19 @@ class NoveltyUnitTest(unittest.TestCase):
         other = "0x" + "11" * 20
         recs = []
         for i in range(3):
-            recs += [submit(f"d{i}", adapter="x", sk=f"x:{i}", addr=other), result(f"d{i}")]
+            recs += [submit(f"d{i}", adapter="github-releases" if i == 0 else "x", sk=f"x:{i}", addr=other), result(f"d{i}")]
         hist = judged_history(recs)
         self.assertEqual(duplicates_last_24h(hist, NOW), 3)
+        self.assertEqual(duplicates_last_24h(hist, NOW, "github-releases"), 1)
         # crowded market, listed + extra source: decent score but below the braked bar
         c = cand(links=["https://github.com/oven-sh/bun/releases", "https://github.com/oven-sh/bun/pull/9"])
         sc, why = assess_novelty(c, market(pot_left=12_000_000), recs, NOW)
         self.assertLess(sc, NoveltyPolicy().brake_min_score)
-        self.assertIn("duplicates in 24 h", why)
+        self.assertIn("duplicates from github-releases", why)
+        # a different evidence class is not braked by those duplicates
+        c3 = cand(adapter="nfp", links=c.links)
+        _, why_other = assess_novelty(c3, market(pot_left=12_000_000), recs, NOW)
+        self.assertIsNone(why_other)
         # untouched, freshly listed market with a fresh state still passes the brake
         c2 = cand(links=c.links, changed=(NOW - timedelta(hours=5)).isoformat())
         _, why2 = assess_novelty(c2, market(pot_left=20_000_000, listed_hours_ago=20), recs, NOW)

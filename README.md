@@ -61,7 +61,7 @@ Rules (`delphi_miner/novelty.py`, unit-tested offline in `tests/test_novelty.py`
 3. **Listed sources only** on a crowded market (>= 15% paid) -> hold. Evidence must bring a source the market does not list
    (URL-prefix match, e.g. a release-proposal PR vs the listed releases page).
 4. **Duplicate brake.** Novelty score (0..1: untouched pot 0.40, fresh listing 0.15, extra source 0.25, state changed in the last
-   48 h 0.20) must be >= 0.40; after 3 duplicates in 24 h it must be >= 0.70; at 8 duplicates in 24 h (refund limit is 10) the agent pauses.
+   48 h 0.20) must be >= 0.40; for an adapter that produced a duplicate in the last 24 h (or after 5 duplicates in total) it must be >= 0.70; at 8 duplicates in 24 h (refund limit is 10) the agent pauses.
 5. Ranking weight = market score x quality x (0.25 + novelty), so fresh, uncrowded, multi-source evidence goes first.
 
 ## Adapters (unattended research)

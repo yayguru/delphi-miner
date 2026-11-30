@@ -20,8 +20,8 @@ Rules implemented here (pure functions, no network - unit tested offline):
   2. live feeds (a continuous public reading such as a gauge level or an article counter): once one came back
      duplicate on a market, the source is burned there for good; on a crowded market they are held up front.
   3. listed-source-only evidence on a crowded market (pot already drained by >= crowded_at) -> hold.
-  4. account-level brake: many duplicates in the last 24 h (refunds stop at 10) -> only high-novelty candidates;
-     near the refund limit -> nothing.
+  4. duplicate brake: an evidence class (adapter) that produced a duplicate in the last 24 h, or 5+ duplicates in total,
+     needs a high novelty score; at 8 duplicates in 24 h (refunds stop at 10) -> nothing.
   5. novelty score (0..1) for ranking: untouched pot, fresh listing, a source outside the listed ones, a
      recently changed state.
 """
@@ -119,9 +119,11 @@ def _same_state(h: dict, c: Candidate) -> bool:
     return any(len(x) > 3 and x in h["claim"] for x in parts)
 
 
-def duplicates_last_24h(hist: list[dict], now: datetime) -> int:
+def duplicates_last_24h(hist: list[dict], now: datetime, adapter: str | None = None) -> int:
     n = 0
     for h in hist:
+        if adapter is not None and h.get("adapter") != adapter:
+            continue
         t = _ts(h.get("result_ts")) or _ts(h.get("ts"))
         if h.get("verdict") == "duplicate" and t and now - t <= timedelta(hours=24):
             n += 1
@@ -171,7 +173,8 @@ def assess_novelty(c: Candidate, m: Market, records: list[dict], now: datetime,
     dups = duplicates_last_24h(hist, now)
     if dups >= p.stop_dups_24h:
         return sc, f"{dups} duplicates in 24 h (refund limit {DUP_REFUND_LIMIT}): pausing"
-    need = p.brake_min_score if dups >= p.brake_dups_24h else p.min_score
+    own = duplicates_last_24h(hist, now, c.adapter)      # brake the evidence class that keeps duplicating
+    need = p.brake_min_score if (own >= 1 or dups >= p.brake_dups_24h + 2) else p.min_score
     if sc < need:
-        return sc, f"novelty {sc:.2f} < {need:.2f} ({dups} duplicates in 24 h)"
+        return sc, f"novelty {sc:.2f} < {need:.2f} ({own} duplicates from {c.adapter}, {dups} in total in 24 h)"
     return sc, None
